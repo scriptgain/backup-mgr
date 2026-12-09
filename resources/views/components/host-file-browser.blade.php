@@ -36,7 +36,7 @@
 
     <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4"
         style="background-color: rgba(15,23,42,.55)" @keydown.escape.window="open = false">
-        <div class="w-full max-w-2xl bg-white rounded-xl shadow-2xl ring-1 ring-slate-200 flex flex-col text-left"
+        <div class="w-full max-w-2xl bg-white rounded-xl shadow-2xl border border-slate-200 flex flex-col text-left"
             style="max-height: 80vh" @click.outside="open = false">
             <div class="flex items-center justify-between px-5 py-3 border-b border-slate-100">
                 <h3 class="text-xl font-semibold text-slate-900 flex items-center gap-2"><x-icon name="folder" class="w-5 h-5 text-brand-600" /> Files on {{ $host->name }}</h3>
