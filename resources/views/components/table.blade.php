@@ -21,7 +21,7 @@
        Nothing here scrolls sideways, so the only alternative is more rows. */
     .vx-table th.vx-cell-wrap, .vx-table td.vx-cell-wrap { white-space: normal; overflow: visible; text-overflow: clip; }
 </style>
-<div class="{{ $flush ? '' : 'rounded-xl ring-1 ring-slate-200 bg-white shadow-sm overflow-hidden' }}">
+<div class="{{ $flush ? '' : 'rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden' }}">
     <table {{ $attributes->merge(['class' =>
         'vx-table w-full text-sm text-left tabular '
         . '[&_thead]:bg-slate-50 [&_thead_th]:px-4 [&_thead_th]:py-3 [&_thead_th]:font-medium [&_thead_th]:text-xs [&_thead_th]:uppercase [&_thead_th]:tracking-wide [&_thead_th]:text-slate-500 '

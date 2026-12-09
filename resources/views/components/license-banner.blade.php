@@ -13,8 +13,8 @@
 @if ($lic && $lic['state'] !== 'valid')
     @php
         $tone = match ($lic['state']) {
-            'grace', 'unlicensed' => ['bg' => 'bg-amber-50', 'ring' => 'ring-amber-200', 'text' => 'text-amber-800', 'icon' => 'text-amber-500'],
-            default => ['bg' => 'bg-red-50', 'ring' => 'ring-red-200', 'text' => 'text-red-800', 'icon' => 'text-red-500'],
+            'grace', 'unlicensed' => ['bg' => 'bg-amber-50', 'ring' => 'border-amber-200', 'text' => 'text-amber-800', 'icon' => 'text-amber-500'],
+            default => ['bg' => 'bg-red-50', 'ring' => 'border-red-200', 'text' => 'text-red-800', 'icon' => 'text-red-500'],
         };
         $heading = match ($lic['state']) {
             'unlicensed' => 'License Key Required',
@@ -24,7 +24,7 @@
             default      => 'License Attention Needed',
         };
     @endphp
-    <div {{ $attributes->merge(['class' => 'rounded-xl ' . $tone['bg'] . ' ring-1 ring-inset ' . $tone['ring'] . ' px-4 py-3']) }}>
+    <div {{ $attributes->merge(['class' => 'rounded-xl ' . $tone['bg'] . ' border ' . $tone['ring'] . ' px-4 py-3']) }}>
         <div class="flex items-start gap-3">
             <x-icon name="shield" class="w-5 h-5 shrink-0 mt-0.5 {{ $tone['icon'] }}" />
             <div class="min-w-0 flex-1">
