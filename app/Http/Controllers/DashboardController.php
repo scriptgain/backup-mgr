@@ -48,22 +48,34 @@ class DashboardController extends Controller
             ->latest()->limit(8)->get();
 
         // 14-day backup activity for the dashboard sparkline. Pulled in one query
-        // and bucketed per day in PHP so it stays portable across SQLite/MySQL.
+        // and bucketed in SQL rather than in PHP. The previous version hydrated
+        // every run in the window into Eloquent models and then walked that
+        // collection once per day; the same shape in monitor-mgr peaked at 344 MB
+        // against a 256 MB pool and 500'd the dashboard once the table grew.
+        // DATE() and a conditional SUM are available on both SQLite and MySQL, so
+        // the portability the old comment protected still holds. app.timezone is
+        // UTC and timestamps are stored in it, so DATE() and startOfDay() agree
+        // on day boundaries.
         $since = now()->subDays(13)->startOfDay();
-        $recent = Run::whereHas('job.host.director', $visible)
+        $buckets = Run::whereHas('job.host.director', $visible)
             ->where('created_at', '>=', $since)
-            ->get(['created_at', 'status']);
+            ->groupBy('day')
+            ->selectRaw('DATE(created_at) as day')
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) as success_total")
+            ->selectRaw("SUM(CASE WHEN status IN ('failed', 'warn') THEN 1 ELSE 0 END) as issues_total")
+            ->get()
+            ->keyBy('day');
 
-        $activity = collect(range(0, 13))->map(function ($i) use ($recent) {
+        $activity = collect(range(0, 13))->map(function ($i) use ($buckets) {
             $day = now()->subDays(13 - $i)->startOfDay();
-            $next = $day->copy()->addDay();
-            $onDay = $recent->filter(fn ($r) => $r->created_at >= $day && $r->created_at < $next);
+            $row = $buckets->get($day->format('Y-m-d'));
 
             return [
                 'label' => $day->format('M j'),
-                'total' => $onDay->count(),
-                'success' => $onDay->where('status', 'success')->count(),
-                'issues' => $onDay->whereIn('status', ['failed', 'warn'])->count(),
+                'total' => (int) ($row->total ?? 0),
+                'success' => (int) ($row->success_total ?? 0),
+                'issues' => (int) ($row->issues_total ?? 0),
             ];
         })->all();
 
